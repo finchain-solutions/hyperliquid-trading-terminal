@@ -2,8 +2,7 @@
 
 ## Report a problem
 
-Please do not open a public issue. Use **Security → Report a vulnerability** in this repository, or the contact form on
-[finchain-solutions.com](https://finchain-solutions.com). Never send a private key or a seed phrase, to us or anyone else.
+Please do not open a public issue. Use the [contact form](https://finchain-solutions.com/en/contact/) on our site. Never send a private key or a seed phrase, to us or anyone else.
 
 ## Trust model
 
