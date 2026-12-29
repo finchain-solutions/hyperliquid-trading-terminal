@@ -8,15 +8,32 @@ export const URLS: Record<Network, { api: string; ws: string }> = {
 /** The request left the browser and no clear answer came back. The exchange may have acted on it. */
 export class UncertainError extends Error {}
 
-export async function info<T>(network: Network, body: Record<string, unknown>, timeoutMs = 10_000): Promise<T> {
-  const res = await fetch(`${URLS[network].api}/info`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(timeoutMs),
-  })
-  if (!res.ok) throw new Error(`Exchange info request failed (${res.status})`)
-  return (await res.json()) as T
+/** How long to wait for each attempt. A single stalled connection must not leave the page empty. */
+const READ_ATTEMPTS = [4_000, 8_000, 15_000]
+
+/** Reads are safe to repeat. Orders are not: `exchange` below never retries. */
+export async function info<T>(network: Network, body: Record<string, unknown>, attempts = READ_ATTEMPTS): Promise<T> {
+  let failure: unknown
+  for (const [i, timeoutMs] of attempts.entries()) {
+    if (i > 0) await new Promise(r => setTimeout(r, 300 * i))
+    let res: Response
+    try {
+      res = await fetch(`${URLS[network].api}/info`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(timeoutMs),
+      })
+      if (res.ok) return (await res.json()) as T
+    } catch (e) {
+      failure = e
+      continue
+    }
+    failure = new Error(`Exchange info request failed (${res.status})`)
+    // The request itself was refused: repeating it cannot help, unless we were only too fast.
+    if (res.status < 500 && res.status !== 429) break
+  }
+  throw failure
 }
 
 export interface ExchangeReply { status: 'ok' | 'err'; response: any }
@@ -51,7 +68,7 @@ export type OrderStatusReply =
   | { status: 'order'; order: { status: string; order: { oid: number; sz: string; origSz: string } } }
 
 export const orderStatus = (network: Network, user: Hex, cloid: Hex) =>
-  info<OrderStatusReply>(network, { type: 'orderStatus', user, oid: cloid }, 5_000)
+  info<OrderStatusReply>(network, { type: 'orderStatus', user, oid: cloid }, [5_000])
 
 /** The exchange clock minus ours, from timestamps on live messages. Order expiry depends on it. */
 const samples: number[] = []
