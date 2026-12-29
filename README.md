@@ -3,7 +3,7 @@
 A non-custodial trading interface for perpetuals on [Hyperliquid](https://hyperliquid.xyz), ready to carry your brand and
 your fee. It shows the price, the costs, the margin and the liquidation price **before** the order is signed.
 
-It opens on a demo account with live prices: no wallet, no registration, no money.
+**[Open the live demo](https://finchain-solutions.github.io/hyperliquid-trading-terminal/)**: practice money on live prices. No wallet, no registration.
 
 ![The terminal in demo mode: chart, order book, order ticket and an open position](docs/terminal.jpg)
 
@@ -18,7 +18,7 @@ It opens on a demo account with live prices: no wallet, no registration, no mone
 
 The full specification, with the needs behind each requirement: [English](docs/SPEC.md) · [українською](docs/SPEC.uk.md).
 
-## Try it
+## Run it yourself
 
 Needs Node.js 22.18 or newer.
 
@@ -89,7 +89,7 @@ These limits live in the browser. They protect a user from mistakes, not an owne
 
 Checked:
 
-- 56 automated tests, including the signature examples of the official Python SDK.
+- 59 automated tests, including the signature examples of the official Python SDK.
 - Testnet recovers the right address from our order, cancel and approval signatures. We sent them from new, empty accounts.
 - The liquidation formula against 483 live positions on 29 December 2026: the 90th-percentile error was 0.0000%. Repeat it with `npm run check:liq`.
 - The order book against exchange snapshots, and the demo in a browser on desktop and phone sizes.
